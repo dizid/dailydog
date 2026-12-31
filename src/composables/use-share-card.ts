@@ -163,7 +163,34 @@ export function useShareCard() {
     }
   }
 
+  /**
+   * Share a dog: branded card when possible, otherwise the photo link.
+   * Some image servers send no CORS header, so the canvas card cannot be made.
+   * Returns a notice for the user, or null when nothing needs to be said.
+   */
+  async function shareDog(dog: Dog, streak?: number): Promise<string | null> {
+    const dataUrl = await generateShareCard(dog, streak)
+    if (dataUrl) {
+      await shareCard(dataUrl, dog.breeds?.[0]?.name ?? 'dog')
+      return null
+    }
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Daily Dog', url: dog.url })
+        return null
+      }
+      await navigator.clipboard.writeText(dog.url)
+      return 'Photo link copied to your clipboard.'
+    } catch (err) {
+      // Closing the share sheet is not an error
+      if (err instanceof Error && err.name === 'AbortError') return null
+      return `Copy this photo link: ${dog.url}`
+    }
+  }
+
   return {
+    shareDog,
     isGenerating,
     error,
     generateShareCard,

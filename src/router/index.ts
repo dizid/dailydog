@@ -24,6 +24,11 @@ const routes = [
     name: 'DogDetail',
     component: () => import('@/pages/DogDetail.vue'),
   },
+  {
+    // Unknown addresses go home instead of showing an empty page
+    path: '/:pathMatch(.*)*',
+    redirect: '/',
+  },
 ]
 
 const router = createRouter({

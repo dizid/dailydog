@@ -16,21 +16,21 @@
         <!-- Quick Links -->
         <div>
           <h3 class="font-bold text-lg mb-3">Quick Links</h3>
-          <ul class="space-y-2 text-sm">
+          <ul class="text-sm">
             <li>
-              <a href="/" class="text-gray-600 dark:text-gray-400 hover:text-puppy-blue transition">
+              <RouterLink to="/" class="inline-block py-2 text-gray-600 dark:text-gray-400 hover:text-puppy-blue transition">
                 🐕 Today's Dog
-              </a>
+              </RouterLink>
             </li>
             <li>
-              <a href="/favorites" class="text-gray-600 dark:text-gray-400 hover:text-puppy-blue transition">
+              <RouterLink to="/favorites" class="inline-block py-2 text-gray-600 dark:text-gray-400 hover:text-puppy-blue transition">
                 ❤️ Favorites
-              </a>
+              </RouterLink>
             </li>
             <li>
-              <a href="/history" class="text-gray-600 dark:text-gray-400 hover:text-puppy-blue transition">
+              <RouterLink to="/history" class="inline-block py-2 text-gray-600 dark:text-gray-400 hover:text-puppy-blue transition">
                 📜 History
-              </a>
+              </RouterLink>
             </li>
           </ul>
         </div>
@@ -83,5 +83,5 @@
 </template>
 
 <script setup lang="ts">
-// Footer component - static content
+import { RouterLink } from 'vue-router'
 </script>

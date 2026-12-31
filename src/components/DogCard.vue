@@ -43,7 +43,7 @@
     <div class="p-6">
       <div class="mb-4">
         <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white">
-          {{ breed?.name }}
+          {{ breed?.name || 'Unknown Breed' }}
         </h2>
         <p class="text-gray-600 dark:text-gray-400 italic">
           {{ breed?.temperament || 'Charming companion' }}
@@ -52,8 +52,8 @@
 
       <!-- Info Grid -->
       <div class="grid grid-cols-2 gap-3 mb-4">
-        <InfoItem icon="⚖️" label="Weight" :value="`${breed?.weight?.metric || 'N/A'} kg`" />
-        <InfoItem icon="📏" label="Height" :value="`${breed?.height?.metric || 'N/A'} cm`" />
+        <InfoItem icon="⚖️" label="Weight" :value="breed?.weight?.metric ? `${breed.weight.metric} kg` : 'N/A'" />
+        <InfoItem icon="📏" label="Height" :value="breed?.height?.metric ? `${breed.height.metric} cm` : 'N/A'" />
         <InfoItem icon="🕐" label="Life Span" :value="breed?.life_span || 'N/A'" />
         <InfoItem icon="🎯" label="Bred For" :value="breed?.bred_for || 'N/A'" />
       </div>

@@ -45,6 +45,8 @@
           <button
             @click="showMobileMenu = !showMobileMenu"
             class="md:hidden puppy-btn-secondary p-2 rounded-full"
+            aria-label="Menu"
+            :aria-expanded="showMobileMenu"
           >
             <span class="text-xl">≡</span>
           </button>
@@ -75,8 +77,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ref, computed, watch, onMounted } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { useDogStore } from '@/stores/dog-store'
 import { useStreak } from '@/composables/use-streak'
 import NavLink from './NavLink.vue'
@@ -97,6 +99,10 @@ const historyCount = computed(() => store.historyCount)
 const closeMobileMenu = () => {
   showMobileMenu.value = false
 }
+
+// Also close after the logo link or the browser Back button
+const route = useRoute()
+watch(() => route.fullPath, closeMobileMenu)
 
 onMounted(() => {
   const { streakIncreased, currentStreak } = initializeStreak()

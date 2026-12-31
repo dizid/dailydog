@@ -90,7 +90,7 @@
 
           <!-- Fallback -->
           <div v-else class="text-center py-4 text-gray-500 dark:text-gray-400">
-            <p>Loading breed information...</p>
+            <p>No breed information for this dog.</p>
           </div>
         </div>
       </div>
@@ -99,19 +99,23 @@
     <!-- Error Alert -->
     <ErrorAlert
       :message="error"
-      @close="() => {}"
+      @close="store.error = null"
     />
 
     <!-- Quick Stats -->
     <div class="max-w-2xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-4 mt-12">
       <StatCard icon="❤️" label="Favorites" :value="store.favoriteCount" />
       <StatCard icon="📜" label="Viewed" :value="store.historyCount" />
-      <StatCard icon="🐕" label="Explored" :value="store.historyCount + store.favoriteCount" />
+      <StatCard icon="🐕" label="Explored" :value="store.exploredCount" />
     </div>
+
+    <SuccessAlert title="Share" :message="shareNotice" @close="shareNotice = null" />
   </main>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+import SuccessAlert from '@/components/SuccessAlert.vue'
 import { useDog } from '@/composables/use-dog'
 import { useDogStore } from '@/stores/dog-store'
 import { useShareCard } from '@/composables/use-share-card'
@@ -134,17 +138,15 @@ const {
   isLoadingEnrichment,
 } = useDog()
 
-const { generateShareCard, shareCard } = useShareCard()
+const { shareDog } = useShareCard()
 // streakDisplay is read-only here; Header.vue owns initializeStreak()
 const { streakDisplay } = useStreak()
 
+const shareNotice = ref<string | null>(null)
+
 async function handleShare() {
   if (!currentDog.value) return
-  const dataUrl = await generateShareCard(currentDog.value, streakDisplay.value)
-  if (dataUrl) {
-    const breedName = currentDog.value.breeds?.[0]?.name ?? 'dog'
-    await shareCard(dataUrl, breedName)
-  }
+  shareNotice.value = await shareDog(currentDog.value, streakDisplay.value)
 }
 
 // Fetch initial dog on mount
