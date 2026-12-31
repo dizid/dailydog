@@ -83,8 +83,8 @@
 
           <!-- Stats Grid -->
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <InfoItem icon="⚖️" label="Weight" :value="`${dogInfo?.weight || 'N/A'} kg`" />
-            <InfoItem icon="📏" label="Height" :value="`${dogInfo?.height || 'N/A'} cm`" />
+            <InfoItem icon="⚖️" label="Weight" :value="dogInfo?.weight && dogInfo.weight !== 'Unknown' ? `${dogInfo.weight} kg` : 'N/A'" />
+            <InfoItem icon="📏" label="Height" :value="dogInfo?.height && dogInfo.height !== 'Unknown' ? `${dogInfo.height} cm` : 'N/A'" />
             <InfoItem icon="🕐" label="Life Span" :value="dogInfo?.lifeSpan || 'N/A'" />
             <InfoItem icon="🌍" label="Origin" :value="dogInfo?.origin || 'N/A'" />
           </div>
@@ -125,14 +125,18 @@
 
         <!-- Fallback when no enrichment -->
         <div v-else class="text-center py-8 text-gray-500 dark:text-gray-400">
-          <p>Breed information is being loaded...</p>
+          <p>No breed information for this dog.</p>
         </div>
       </div>
     </div>
+
+    <SuccessAlert title="Share" :message="shareNotice" @close="shareNotice = null" />
   </main>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+import SuccessAlert from '@/components/SuccessAlert.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDogDetail } from '@/composables/use-dog-detail'
 import { useShareCard } from '@/composables/use-share-card'
@@ -156,16 +160,14 @@ const {
   toggleFavorite,
 } = useDogDetail(dogId)
 
-const { generateShareCard, shareCard } = useShareCard()
+const { shareDog } = useShareCard()
 const { streakDisplay } = useStreak()
+
+const shareNotice = ref<string | null>(null)
 
 async function handleShare() {
   if (!dog.value) return
-  const dataUrl = await generateShareCard(dog.value, streakDisplay.value)
-  if (dataUrl) {
-    const breedName = dog.value.breeds?.[0]?.name ?? 'dog'
-    await shareCard(dataUrl, breedName)
-  }
+  shareNotice.value = await shareDog(dog.value, streakDisplay.value)
 }
 
 const goBack = () => {

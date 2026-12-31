@@ -13,11 +13,12 @@ interface StreakData {
  * Composable for tracking daily usage streaks
  * Provides habit-forming daily engagement tracking
  */
-export function useStreak() {
-  const currentStreak = ref(0)
-  const longestStreak = ref(0)
-  const hasCheckedToday = ref(false)
+// Shared state: the header initializes the streak, the share card reads it
+const currentStreak = ref(0)
+const longestStreak = ref(0)
+const hasCheckedToday = ref(false)
 
+export function useStreak() {
   /**
    * Load streak data from localStorage
    */
@@ -57,8 +58,11 @@ export function useStreak() {
    * Get today's date as YYYY-MM-DD string
    */
   function getTodayString(): string {
+    // Local calendar date (toISOString would give the UTC day)
     const today = new Date()
-    return today.toISOString().split('T')[0]
+    const month = String(today.getMonth() + 1).padStart(2, '0')
+    const day = String(today.getDate()).padStart(2, '0')
+    return `${today.getFullYear()}-${month}-${day}`
   }
 
   /**

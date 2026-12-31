@@ -180,6 +180,10 @@ export const useDogStore = defineStore('dog', () => {
 
   const favoriteCount = computed(() => favorites.value.length)
   const historyCount = computed(() => history.value.length)
+  // Each dog counts once, also when it is both viewed and a favorite
+  const exploredCount = computed(
+    () => new Set([...history.value.map(d => d.id), ...favorites.value.map(f => f.dogId)]).size
+  )
 
   // Initialize
   loadPersistedData()
@@ -197,6 +201,7 @@ export const useDogStore = defineStore('dog', () => {
     isFavorited,
     favoriteCount,
     historyCount,
+    exploredCount,
     clearHistory,
     clearFavorites,
     toggleDarkMode,

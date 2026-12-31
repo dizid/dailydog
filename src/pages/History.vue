@@ -70,7 +70,7 @@
         <StatCard icon="🔍" label="Viewed" :value="store.history.length" />
         <StatCard icon="❤️" label="Favorites" :value="store.favorites.length" />
         <StatCard icon="🎨" label="Breeds Seen" :value="uniqueBreeds" />
-        <StatCard icon="🏆" label="Total Explored" :value="`${store.history.length + store.favorites.length}`" />
+        <StatCard icon="🏆" label="Total Explored" :value="store.exploredCount" />
       </div>
 
       <!-- Clear Button -->
@@ -123,16 +123,9 @@ import StatCard from '@/components/StatCard.vue'
 const store = useDogStore()
 const showConfirm = ref(false)
 
-const uniqueBreeds = computed(() => {
-  // Count unique dogs viewed (since breed info may not be available)
-  const uniqueDogs = new Set<string>()
-  store.history.forEach(dog => {
-    if (dog.id) {
-      uniqueDogs.add(dog.id)
-    }
-  })
-  return uniqueDogs.size
-})
+const uniqueBreeds = computed(
+  () => new Set(store.history.map(dog => dog.breeds?.[0]?.name).filter(Boolean)).size
+)
 
 const confirmClear = () => {
   showConfirm.value = true
